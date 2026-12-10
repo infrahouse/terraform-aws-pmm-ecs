@@ -623,6 +623,7 @@ This module uses **persistent EBS storage** for all PMM data with automated back
 | Name | Version |
 |------|---------|
 | <a name="provider_aws"></a> [aws](#provider\_aws) | >= 5.11, < 7.0 |
+| <a name="provider_aws.dns"></a> [aws.dns](#provider\_aws.dns) | >= 5.11, < 7.0 |
 | <a name="provider_cloudinit"></a> [cloudinit](#provider\_cloudinit) | ~> 2.3 |
 | <a name="provider_random"></a> [random](#provider\_random) | ~> 3.6 |
 
@@ -630,48 +631,128 @@ This module uses **persistent EBS storage** for all PMM data with automated back
 
 | Name | Source | Version |
 |------|--------|---------|
-| <a name="module_admin_password_secret"></a> [admin\_password\_secret](#module\_admin\_password\_secret) | infrahouse/secret/aws | 1.1.1 |
-| <a name="module_pmm_pod"></a> [pmm\_pod](#module\_pmm\_pod) | infrahouse/website-pod/aws | 5.10.0 |
+| <a name="module_admin_password_secret"></a> [admin\_password\_secret](#module\_admin\_password\_secret) | registry.infrahouse.com/infrahouse/secret/aws | 1.1.1 |
+| <a name="module_alb_logs_bucket"></a> [alb\_logs\_bucket](#module\_alb\_logs\_bucket) | registry.infrahouse.com/infrahouse/s3-bucket/aws | 0.3.0 |
+| <a name="module_pmm_reconciler"></a> [pmm\_reconciler](#module\_pmm\_reconciler) | registry.infrahouse.com/infrahouse/lambda-monitored/aws | 1.0.4 |
 
 ## Resources
 
 | Name | Type |
 |------|------|
+| [aws_acm_certificate.pmm](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/acm_certificate) | resource |
+| [aws_acm_certificate_validation.pmm](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/acm_certificate_validation) | resource |
+| [aws_backup_plan.pmm](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/backup_plan) | resource |
+| [aws_backup_selection.pmm](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/backup_selection) | resource |
+| [aws_backup_vault.pmm](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/backup_vault) | resource |
+| [aws_cloudwatch_dashboard.pmm_monitoring](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_dashboard) | resource |
+| [aws_cloudwatch_event_rule.reconciler](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_rule) | resource |
+| [aws_cloudwatch_event_target.reconciler](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_event_target) | resource |
+| [aws_cloudwatch_metric_alarm.alb_target_response_time](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_cloudwatch_metric_alarm.alb_unhealthy_hosts](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_cloudwatch_metric_alarm.backup_failed](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_cloudwatch_metric_alarm.ebs_burst_balance](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_cloudwatch_metric_alarm.ebs_high_iops](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_cloudwatch_metric_alarm.pmm_data_disk_space](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_cloudwatch_metric_alarm.pmm_ebs_burst_balance](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_cloudwatch_metric_alarm.pmm_frequent_reboots](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_cloudwatch_metric_alarm.pmm_high_memory](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_cloudwatch_metric_alarm.pmm_instance_check](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_cloudwatch_metric_alarm.pmm_root_disk_space](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_cloudwatch_metric_alarm.pmm_status_check_failed](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_cloudwatch_metric_alarm.pmm_system_auto_recovery](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_ebs_snapshot.pmm_data_initial](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ebs_snapshot) | resource |
+| [aws_ebs_volume.pmm_data](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ebs_volume) | resource |
+| [aws_iam_instance_profile.pmm](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_instance_profile) | resource |
 | [aws_iam_policy.pmm_instance](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_policy) | resource |
-| [aws_iam_role_policy_attachment.pmm_instance](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
+| [aws_iam_policy.reconciler](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_policy) | resource |
+| [aws_iam_role.backup](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
+| [aws_iam_role.pmm_instance](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
+| [aws_iam_role_policy_attachment.backup](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
+| [aws_iam_role_policy_attachment.backup_restore](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
+| [aws_iam_role_policy_attachment.pmm_custom](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
+| [aws_iam_role_policy_attachment.pmm_ssm](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
+| [aws_instance.pmm_server](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/instance) | resource |
+| [aws_lambda_permission.reconciler_eventbridge](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lambda_permission) | resource |
+| [aws_lb.pmm](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb) | resource |
+| [aws_lb_listener.pmm_http](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_listener) | resource |
+| [aws_lb_listener.pmm_https](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_listener) | resource |
+| [aws_lb_listener_certificate.pmm](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_listener_certificate) | resource |
+| [aws_lb_target_group.pmm](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_target_group) | resource |
+| [aws_lb_target_group_attachment.pmm](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_target_group_attachment) | resource |
+| [aws_route53_record.cert_validation](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route53_record) | resource |
+| [aws_route53_record.pmm](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route53_record) | resource |
+| [aws_route53_record.pmm_caa](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route53_record) | resource |
+| [aws_s3_bucket_lifecycle_configuration.alb_logs](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_lifecycle_configuration) | resource |
+| [aws_security_group.pmm_alb](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group) | resource |
+| [aws_security_group.pmm_instance](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group) | resource |
+| [aws_security_group.reconciler_lambda](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group) | resource |
+| [aws_security_group_rule.pmm_alb_egress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.pmm_alb_http_ingress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.pmm_alb_https_ingress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.pmm_from_monitored_asg](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.pmm_from_reconciler](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.pmm_instance_egress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.pmm_instance_http](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.pmm_instance_https](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.pmm_to_rds_mysql](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
 | [aws_security_group_rule.pmm_to_rds_postgres](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.reconciler_to_aws_apis](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.reconciler_to_pmm](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
+| [aws_sns_topic.alarms](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/sns_topic) | resource |
+| [aws_sns_topic_subscription.alarm_emails](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/sns_topic_subscription) | resource |
+| [aws_volume_attachment.pmm_data](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/volume_attachment) | resource |
+| [random_id.this](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/id) | resource |
 | [random_password.admin](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/password) | resource |
 | [aws_ami.ubuntu_pro](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/ami) | data source |
 | [aws_caller_identity.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/caller_identity) | data source |
+| [aws_ec2_instance_type.pmm](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/ec2_instance_type) | data source |
+| [aws_elb_service_account.main](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/elb_service_account) | data source |
+| [aws_iam_policy_document.alb_logs](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
+| [aws_iam_policy_document.backup_assume](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
 | [aws_iam_policy_document.pmm_instance](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
+| [aws_iam_policy_document.pmm_instance_assume](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
+| [aws_iam_policy_document.reconciler](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
 | [aws_internet_gateway.selected](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/internet_gateway) | data source |
 | [aws_region.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/region) | data source |
 | [aws_route53_zone.selected](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/route53_zone) | data source |
 | [aws_subnet.selected](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/subnet) | data source |
 | [aws_vpc.selected](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/vpc) | data source |
 | [cloudinit_config.pmm](https://registry.terraform.io/providers/hashicorp/cloudinit/latest/docs/data-sources/config) | data source |
+| [cloudinit_config.pmm_persistent](https://registry.terraform.io/providers/hashicorp/cloudinit/latest/docs/data-sources/config) | data source |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| <a name="input_admin_cidr_block"></a> [admin\_cidr\_block](#input\_admin\_cidr\_block) | CIDR block for admin SSH access | `string` | `null` | no |
-| <a name="input_allowed_cidr"></a> [allowed\_cidr](#input\_allowed\_cidr) | List of CIDR blocks allowed to access the PMM ALB | `list(string)` | <pre>[<br/>  "0.0.0.0/0"<br/>]</pre> | no |
-| <a name="input_backup_retention_days"></a> [backup\_retention\_days](#input\_backup\_retention\_days) | Days to retain EFS backups | `number` | `365` | no |
-| <a name="input_backup_schedule"></a> [backup\_schedule](#input\_backup\_schedule) | Cron expression for backup schedule | `string` | `"cron(0 2 * * ? *)"` | no |
-| <a name="input_cloudwatch_log_retention_days"></a> [cloudwatch\_log\_retention\_days](#input\_cloudwatch\_log\_retention\_days) | CloudWatch log retention in days | `number` | `365` | no |
-| <a name="input_container_cpu"></a> [container\_cpu](#input\_container\_cpu) | CPU units for PMM container | `number` | `512` | no |
-| <a name="input_container_memory"></a> [container\_memory](#input\_container\_memory) | Memory (MB) for PMM container | `number` | `4096` | no |
+| <a name="input_additional_certificate_arns"></a> [additional\_certificate\_arns](#input\_additional\_certificate\_arns) | Additional ACM certificate ARNs for ALB | `list(string)` | `[]` | no |
+| <a name="input_alarm_emails"></a> [alarm\_emails](#input\_alarm\_emails) | List of email addresses to receive alarm notifications. AWS will send confirmation emails that must be accepted.<br/>At least one email is required. | `list(string)` | n/a | yes |
+| <a name="input_alarm_topic_arns"></a> [alarm\_topic\_arns](#input\_alarm\_topic\_arns) | List of existing SNS topic ARNs to send alarms to (for advanced integrations like PagerDuty, Slack, etc.) | `list(string)` | `[]` | no |
+| <a name="input_alb_logs_bucket_force_destroy"></a> [alb\_logs\_bucket\_force\_destroy](#input\_alb\_logs\_bucket\_force\_destroy) | Allow deletion of S3 bucket with objects. Set to true for test environments only. | `bool` | `false` | no |
+| <a name="input_alb_logs_retention_days"></a> [alb\_logs\_retention\_days](#input\_alb\_logs\_retention\_days) | Days to retain ALB access logs in S3 | `number` | `365` | no |
+| <a name="input_allowed_cidr"></a> [allowed\_cidr](#input\_allowed\_cidr) | List of CIDR blocks allowed to access the PMM ALB.<br/>Defaults to VPC CIDR block (restricts access to VPC only).<br/><br/>For tighter security, specify your VPN or office IP ranges:<br/>- VPN access: ["10.0.0.0/8"]<br/>- Office IP: ["203.0.113.0/24"]<br/>- Multiple ranges: ["10.0.0.0/8", "172.16.0.0/12"] | `list(string)` | `null` | no |
+| <a name="input_backup_kms_key_id"></a> [backup\_kms\_key\_id](#input\_backup\_kms\_key\_id) | KMS key ARN (not ID) for backup vault encryption.<br/>Must be full ARN format: "arn:aws:kms:us-east-1:123456789012:key/1234abcd-12ab-34cd-56ef-1234567890ab"<br/>If null, uses AWS-managed key. | `string` | `null` | no |
+| <a name="input_backup_retention_days"></a> [backup\_retention\_days](#input\_backup\_retention\_days) | Days to retain daily backups | `number` | `30` | no |
+| <a name="input_backup_root_volume"></a> [backup\_root\_volume](#input\_backup\_root\_volume) | Also backup the root volume (via tags) | `bool` | `false` | no |
+| <a name="input_backup_schedule"></a> [backup\_schedule](#input\_backup\_schedule) | Cron expression for backup schedule | `string` | `"cron(0 5 ? * * *)"` | no |
+| <a name="input_backup_vault_force_destroy"></a> [backup\_vault\_force\_destroy](#input\_backup\_vault\_force\_destroy) | Allow deletion of backup vault with recovery points. Set to true for test environments only. | `bool` | `false` | no |
+| <a name="input_certificate_issuers"></a> [certificate\_issuers](#input\_certificate\_issuers) | List of certificate authority domains allowed to issue certificates for this domain (e.g., ["amazon.com", "letsencrypt.org"]). The module will format these as CAA records. | `list(string)` | <pre>[<br/>  "amazon.com"<br/>]</pre> | no |
+| <a name="input_create_dashboard"></a> [create\_dashboard](#input\_create\_dashboard) | Create CloudWatch dashboard for monitoring | `bool` | `true` | no |
+| <a name="input_create_initial_snapshot"></a> [create\_initial\_snapshot](#input\_create\_initial\_snapshot) | Create an initial snapshot of the EBS volume after attachment | `bool` | `false` | no |
 | <a name="input_disable_telemetry"></a> [disable\_telemetry](#input\_disable\_telemetry) | Disable PMM telemetry.<br/>PMM collects anonymous usage data (version, uptime, server count) to help Percona improve the product.<br/>No sensitive data is collected. | `bool` | `true` | no |
 | <a name="input_dns_names"></a> [dns\_names](#input\_dns\_names) | DNS names for PMM (will be created in the Route53 zone) | `list(string)` | <pre>[<br/>  "pmm"<br/>]</pre> | no |
-| <a name="input_efs_kms_key_id"></a> [efs\_kms\_key\_id](#input\_efs\_kms\_key\_id) | KMS key ID for EFS encryption. If null, uses AWS-managed encryption key. EFS is always encrypted. | `string` | `null` | no |
-| <a name="input_efs_performance_mode"></a> [efs\_performance\_mode](#input\_efs\_performance\_mode) | EFS performance mode (generalPurpose or maxIO) | `string` | `"generalPurpose"` | no |
-| <a name="input_efs_throughput_mode"></a> [efs\_throughput\_mode](#input\_efs\_throughput\_mode) | EFS throughput mode (bursting or provisioned) | `string` | `"bursting"` | no |
-| <a name="input_efs_transition_to_ia"></a> [efs\_transition\_to\_ia](#input\_efs\_transition\_to\_ia) | Days until files are transitioned to Infrequent Access storage class | `string` | `"AFTER_30_DAYS"` | no |
+| <a name="input_ebs_iops"></a> [ebs\_iops](#input\_ebs\_iops) | IOPS for the EBS data volume (only for gp3, io1, io2) | `number` | `3000` | no |
+| <a name="input_ebs_throughput"></a> [ebs\_throughput](#input\_ebs\_throughput) | Throughput for the EBS data volume in MB/s (only for gp3) | `number` | `125` | no |
+| <a name="input_ebs_volume_size"></a> [ebs\_volume\_size](#input\_ebs\_volume\_size) | Size of the EBS data volume in GB | `number` | `100` | no |
+| <a name="input_ebs_volume_type"></a> [ebs\_volume\_type](#input\_ebs\_volume\_type) | Type of the EBS data volume (gp3, gp2, io1, io2) | `string` | `"gp3"` | no |
+| <a name="input_enable_auto_recovery"></a> [enable\_auto\_recovery](#input\_enable\_auto\_recovery) | Enable EC2 auto-recovery for hardware failures | `bool` | `true` | no |
+| <a name="input_enable_backup_alarms"></a> [enable\_backup\_alarms](#input\_enable\_backup\_alarms) | Enable CloudWatch alarms for backup failures | `bool` | `true` | no |
+| <a name="input_enable_deletion_protection"></a> [enable\_deletion\_protection](#input\_enable\_deletion\_protection) | Enable deletion protection for the ALB | `bool` | `false` | no |
+| <a name="input_enable_detailed_monitoring"></a> [enable\_detailed\_monitoring](#input\_enable\_detailed\_monitoring) | Enable detailed monitoring (CloudWatch Agent metrics for memory and disk usage) | `bool` | `true` | no |
+| <a name="input_enable_weekly_backup"></a> [enable\_weekly\_backup](#input\_enable\_weekly\_backup) | Enable weekly backups with longer retention.<br/>Recommended for production: Provides 1-year backup coverage (30 daily + 52 weekly). | `bool` | `true` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment name (e.g., production, staging, dev) | `string` | n/a | yes |
-| <a name="input_healthcheck_interval"></a> [healthcheck\_interval](#input\_healthcheck\_interval) | Health check interval in seconds | `number` | `30` | no |
-| <a name="input_healthcheck_timeout"></a> [healthcheck\_timeout](#input\_healthcheck\_timeout) | Health check timeout in seconds | `number` | `5` | no |
 | <a name="input_instance_type"></a> [instance\_type](#input\_instance\_type) | EC2 instance type for ECS | `string` | `"m5.large"` | no |
+| <a name="input_kms_key_id"></a> [kms\_key\_id](#input\_kms\_key\_id) | KMS key ID or ARN for EBS volume encryption.<br/>Accepts both formats:<br/>- Key ID: "1234abcd-12ab-34cd-56ef-1234567890ab"<br/>- Key ARN: "arn:aws:kms:us-east-1:123456789012:key/1234abcd-12ab-34cd-56ef-1234567890ab"<br/>If null, uses AWS-managed key. | `string` | `null` | no |
+| <a name="input_monitored_asgs"></a> [monitored\_asgs](#input\_monitored\_asgs) | List of Auto Scaling Groups to monitor in PMM.<br/>When non-empty, creates a Lambda function that periodically reconciles<br/>ASG membership with PMM monitored services -- adding new instances<br/>and removing terminated ones.<br/><br/>Each entry requires:<br/>- asg\_name: Name of the Auto Scaling Group (not ARN)<br/>- service\_type: Type of database service ("mysql")<br/>- port: Database port number (e.g., 3306)<br/>- username: Key in the instance's credentials secret JSON to look up<br/>  the password (the instance reads its own secret via Puppet facts<br/>  and ih-secrets)<br/>- security\_group\_id: Security group ID of the ASG instances (used to<br/>  create ingress rules allowing pmm-agent to reach the PMM server<br/>  on port 443 for gRPC) | <pre>list(object({<br/>    asg_name          = string<br/>    service_type      = string<br/>    port              = number<br/>    username          = string<br/>    security_group_id = string<br/>  }))</pre> | `[]` | no |
 | <a name="input_pmm_version"></a> [pmm\_version](#input\_pmm\_version) | PMM Docker image version (3 is recommended, PMM 2 EOL July 2025) | `string` | `"3"` | no |
 | <a name="input_postgresql_custom_queries_high_resolution"></a> [postgresql\_custom\_queries\_high\_resolution](#input\_postgresql\_custom\_queries\_high\_resolution) | Custom PostgreSQL queries for high-resolution collection (executed every few seconds).<br/>YAML content following PMM custom queries format.<br/>See: https://docs.percona.com/percona-monitoring-and-management/how-to/extend-metrics.html | `string` | `null` | no |
 | <a name="input_postgresql_custom_queries_low_resolution"></a> [postgresql\_custom\_queries\_low\_resolution](#input\_postgresql\_custom\_queries\_low\_resolution) | Custom PostgreSQL queries for low-resolution collection (executed every few minutes).<br/>YAML content following PMM custom queries format. | `string` | `null` | no |
@@ -679,10 +760,14 @@ This module uses **persistent EBS storage** for all PMM data with automated back
 | <a name="input_private_subnet_ids"></a> [private\_subnet\_ids](#input\_private\_subnet\_ids) | Private subnet IDs for ECS tasks and EFS | `list(string)` | n/a | yes |
 | <a name="input_public_subnet_ids"></a> [public\_subnet\_ids](#input\_public\_subnet\_ids) | Public subnet IDs for ALB | `list(string)` | n/a | yes |
 | <a name="input_rds_security_group_ids"></a> [rds\_security\_group\_ids](#input\_rds\_security\_group\_ids) | Security group IDs of RDS instances to monitor (PMM will be granted access) | `list(string)` | `[]` | no |
+| <a name="input_root_volume_size"></a> [root\_volume\_size](#input\_root\_volume\_size) | Minimum size of the root volume in GB.<br/>Actual size will be automatically calculated as: OS (10GB) + Swap (1x instance RAM) + Buffer (5GB).<br/>For example, m5.large (8GB RAM) requires minimum 23GB (10 + 8 + 5).<br/>Set this higher if you need additional space for logs or applications. | `number` | `20` | no |
 | <a name="input_secret_readers"></a> [secret\_readers](#input\_secret\_readers) | IAM role ARNs that can read the PMM admin password secret | `list(string)` | `[]` | no |
 | <a name="input_service_name"></a> [service\_name](#input\_service\_name) | Name for the PMM service | `string` | `"pmm-server"` | no |
-| <a name="input_ssh_key_name"></a> [ssh\_key\_name](#input\_ssh\_key\_name) | SSH key name for EC2 instances | `string` | `null` | no |
+| <a name="input_sns_topic_name"></a> [sns\_topic\_name](#input\_sns\_topic\_name) | Name for the SNS topic. If not provided, defaults to '<service\_name>-alarms' | `string` | `null` | no |
+| <a name="input_ssh_key_name"></a> [ssh\_key\_name](#input\_ssh\_key\_name) | EC2 key pair name for SSH access to PMM instance (optional).<br/>If not provided, use AWS Systems Manager Session Manager for instance access.<br/>Requires admin\_cidr\_block to be set for security group rules. | `string` | `null` | no |
+| <a name="input_ssl_policy"></a> [ssl\_policy](#input\_ssl\_policy) | SSL policy for HTTPS listener | `string` | `"ELBSecurityPolicy-TLS13-1-2-Res-2021-06"` | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | Tags to apply to all resources | `map(string)` | `{}` | no |
+| <a name="input_weekly_backup_retention_days"></a> [weekly\_backup\_retention\_days](#input\_weekly\_backup\_retention\_days) | Days to retain weekly backups (365 days = 52 weeks ~1 year of coverage) | `number` | `365` | no |
 | <a name="input_zone_id"></a> [zone\_id](#input\_zone\_id) | Route53 zone ID for PMM DNS records | `string` | n/a | yes |
 
 ## Outputs
@@ -690,8 +775,20 @@ This module uses **persistent EBS storage** for all PMM data with automated back
 | Name | Description |
 |------|-------------|
 | <a name="output_admin_password_secret_arn"></a> [admin\_password\_secret\_arn](#output\_admin\_password\_secret\_arn) | ARN of the admin password secret in Secrets Manager. Use AWS CLI or Console to retrieve the password. |
-| <a name="output_asg_name"></a> [asg\_name](#output\_asg\_name) | Name of the Auto Scaling Group running PMM server |
+| <a name="output_alb_dns_name"></a> [alb\_dns\_name](#output\_alb\_dns\_name) | DNS name of the Application Load Balancer |
+| <a name="output_alb_logs_bucket_name"></a> [alb\_logs\_bucket\_name](#output\_alb\_logs\_bucket\_name) | Name of the S3 bucket for ALB access logs |
+| <a name="output_backup_role_arn"></a> [backup\_role\_arn](#output\_backup\_role\_arn) | ARN of the IAM role used by AWS Backup |
+| <a name="output_backup_vault_name"></a> [backup\_vault\_name](#output\_backup\_vault\_name) | Name of the AWS Backup vault |
+| <a name="output_certificate_arn"></a> [certificate\_arn](#output\_certificate\_arn) | ARN of the ACM certificate for HTTPS |
+| <a name="output_ebs_volume_id"></a> [ebs\_volume\_id](#output\_ebs\_volume\_id) | ID of the EBS volume storing PMM data |
+| <a name="output_instance_id"></a> [instance\_id](#output\_instance\_id) | ID of the EC2 instance running PMM server |
+| <a name="output_instance_private_ip"></a> [instance\_private\_ip](#output\_instance\_private\_ip) | Private IP address of the PMM server instance |
 | <a name="output_pmm_url"></a> [pmm\_url](#output\_pmm\_url) | URL to access PMM server |
+| <a name="output_reconciler_lambda_function_arn"></a> [reconciler\_lambda\_function\_arn](#output\_reconciler\_lambda\_function\_arn) | ARN of the PMM ASG reconciler Lambda function (null if no ASGs configured) |
+| <a name="output_reconciler_lambda_role_arn"></a> [reconciler\_lambda\_role\_arn](#output\_reconciler\_lambda\_role\_arn) | ARN of the IAM role used by the PMM ASG reconciler Lambda (null if no ASGs configured) |
+| <a name="output_root_volume_size_gb"></a> [root\_volume\_size\_gb](#output\_root\_volume\_size\_gb) | Actual root volume size in GB (automatically calculated based on instance RAM for swap) |
+| <a name="output_sns_topic_arn"></a> [sns\_topic\_arn](#output\_sns\_topic\_arn) | ARN of the SNS topic for alarm notifications (null if no emails configured) |
+| <a name="output_swap_size_gb"></a> [swap\_size\_gb](#output\_swap\_size\_gb) | Configured swap size in GB (equal to instance RAM) |
 <!-- END_TF_DOCS -->
 
 ## Monitoring
