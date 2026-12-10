@@ -12,11 +12,12 @@ import boto3
 import pytest
 from infrahouse_core.aws.asg import ASG
 from infrahouse_core.logging import setup_logging
-from infrahouse_core.timeout import timeout
 from pytest_infrahouse import terraform_apply
 
 LOG = logging.getLogger(__name__)
 TERRAFORM_ROOT_DIR = "test_data"
+# How long the Percona instances may take, together, to finish their Puppet bootstrap.
+PUPPET_DONE_TIMEOUT = 900
 
 setup_logging(LOG, debug=True, debug_botocore=False)
 
@@ -152,36 +153,46 @@ def percona_pmm(percona_server, boto3_session, aws_region, test_role_arn):
     # Wait for Puppet to finish provisioning on all Percona instances.
     # cloud-init touches /var/run/puppet-done as the last step after
     # ih-puppet apply completes (see terraform-aws-cloud-init module).
+    #
+    # A deadline, not infrahouse_core's timeout(): execute_command() runs timeout() blocks of its own, and each one
+    # replaces, then cancels, the process's single SIGALRM alarm, so an outer timeout() never fires. Run 46317024689
+    # polled here for 3h40m, until the CI job's 240-minute timeout cancelled it and skipped every destroy.
+    # Later steps need Puppet's work on these instances, so a timeout fails the fixture, and the session's fixtures
+    # are destroyed.
     LOG.info("Waiting for Puppet to complete on all Percona instances...")
+    deadline = time.monotonic() + PUPPET_DONE_TIMEOUT
     for inst in instances:
         LOG.info(
             "Waiting for /var/run/puppet-done on %s (%s)...",
             inst.instance_id,
             inst.private_ip,
         )
-        try:
-            with timeout(seconds=900):  # 15 minutes
-                while True:
-                    exit_code, _, _ = inst.execute_command(
-                        "ls /var/run/puppet-done",
-                        execution_timeout=30,
-                    )
-                    if exit_code == 0:
-                        LOG.info(
-                            "Puppet done on %s",
-                            inst.instance_id,
-                        )
-                        break
-                    LOG.info(
-                        "Puppet not done on %s yet...",
-                        inst.instance_id,
-                    )
-                    time.sleep(30)
-        except TimeoutError:
-            LOG.warning(
-                "Timeout waiting for Puppet on %s",
-                inst.instance_id,
+        while True:
+            exit_code, _, _ = inst.execute_command(
+                "ls /var/run/puppet-done",
+                execution_timeout=30,
             )
+            if exit_code == 0:
+                LOG.info("Puppet done on %s", inst.instance_id)
+                break
+            if time.monotonic() > deadline:
+                # The bootstrap's own output says why Puppet didn't finish.
+                _, stdout, stderr = inst.execute_command(
+                    "tail -n 80 /var/log/cloud-init-output.log",
+                    execution_timeout=30,
+                )
+                LOG.error(
+                    "The end of /var/log/cloud-init-output.log on %s:\n%s%s",
+                    inst.instance_id,
+                    stdout,
+                    stderr,
+                )
+                pytest.fail(
+                    f"Puppet didn't finish on {inst.instance_id} within {PUPPET_DONE_TIMEOUT} seconds: "
+                    "/var/run/puppet-done is missing"
+                )
+            LOG.info("Puppet not done on %s yet...", inst.instance_id)
+            time.sleep(30)
 
     result = {
         "address": nlb_dns,
