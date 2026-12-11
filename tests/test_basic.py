@@ -437,6 +437,23 @@ def test_module(
                     time.sleep(wait_interval)
                     LOG.info("Still waiting for PMM...")
         except TimeoutError:
+            # The instance's console has its bootstrap's output, which says why PMM didn't start: in run
+            # 48880313973 apt-get couldn't get the dpkg lock, and Docker was never installed.
+            try:
+                console = (
+                    boto3_session.client("ec2", region_name=aws_region)
+                    .get_console_output(InstanceId=instance_id, Latest=True)
+                    .get("Output", "")
+                )
+                LOG.error(
+                    "The end of the console output of %s:\n%s",
+                    instance_id,
+                    "\n".join(console.splitlines()[-80:]),
+                )
+            except Exception as e:  # pylint: disable=broad-except
+                LOG.warning(
+                    "Could not read the console output of %s: %s", instance_id, e
+                )
             pytest.fail(f"PMM did not become ready within 600 seconds. URL: {pmm_url}")
 
         # The module sets the admin password only after PMM is ready (set-pmm-password.service), so for a while after
