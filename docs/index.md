@@ -89,7 +89,7 @@ instances.
 ```hcl
 module "percona" {
   source  = "registry.infrahouse.com/infrahouse/percona-server/aws"
-  version = "0.6.0"
+  version = "0.7.0"
   # ...
 }
 

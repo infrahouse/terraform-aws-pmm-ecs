@@ -347,7 +347,7 @@ Use with the [terraform-aws-percona-server](https://github.com/infrahouse/terraf
 ```hcl
 module "percona" {
   source  = "registry.infrahouse.com/infrahouse/percona-server/aws"
-  version = "0.5.0"
+  version = "0.7.0"
 
   # ... Percona Server configuration ...
 }
