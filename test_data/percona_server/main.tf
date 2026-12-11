@@ -4,7 +4,7 @@ resource "random_id" "this" {
 
 module "percona_server" {
   source  = "registry.infrahouse.com/infrahouse/percona-server/aws"
-  version = "0.6.0"
+  version = "0.7.0"
 
   cluster_id   = "pmm-test-${random_id.this.hex}"
   environment  = var.environment
