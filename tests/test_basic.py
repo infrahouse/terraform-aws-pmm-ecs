@@ -10,6 +10,7 @@ from textwrap import dedent
 
 import pytest
 import requests
+from infrahouse_core.aws.ec2_instance import EC2Instance
 from infrahouse_core.timeout import timeout
 from pytest_infrahouse import terraform_apply
 
@@ -18,6 +19,9 @@ from tests.conftest import (
     LOG,
     configure_postgres_via_ssm,
 )
+
+# How long the admin login may take to work after PMM's /v1/readyz answers.
+ADMIN_LOGIN_TIMEOUT = 300
 
 
 def validate_backup_creation(
@@ -435,6 +439,48 @@ def test_module(
         except TimeoutError:
             pytest.fail(f"PMM did not become ready within 600 seconds. URL: {pmm_url}")
 
+        # The module sets the admin password only after PMM is ready (set-pmm-password.service), so for a while after
+        # /v1/readyz answers, the API refuses it: run 48859356268 got 401 Unauthorized 10 seconds after readyz.
+        # Wait for the admin login itself.
+        LOG.info("Waiting for the PMM admin login to work...")
+        auth_header = get_pmm_auth_header("admin", admin_password)
+        login_wait_started = time.monotonic()
+        while True:
+            try:
+                login_status = requests.get(
+                    f"{pmm_url}/v1/management/services",
+                    headers=auth_header,
+                    timeout=10,
+                ).status_code
+            except requests.exceptions.RequestException as e:
+                login_status = str(e)
+            if login_status == 200:
+                LOG.info(
+                    "The PMM admin login works, %d seconds after /v1/readyz answered",
+                    time.monotonic() - login_wait_started,
+                )
+                break
+            if time.monotonic() - login_wait_started > ADMIN_LOGIN_TIMEOUT:
+                # The password setter's journal says why the password isn't set.
+                _, stdout, stderr = EC2Instance(
+                    instance_id=instance_id, region=aws_region, role_arn=test_role_arn
+                ).execute_command(
+                    "journalctl -u set-pmm-password --no-pager -n 50",
+                    execution_timeout=30,
+                )
+                LOG.error(
+                    "set-pmm-password's journal on %s:\n%s%s",
+                    instance_id,
+                    stdout,
+                    stderr,
+                )
+                pytest.fail(
+                    f"The PMM admin login didn't work within {ADMIN_LOGIN_TIMEOUT} seconds "
+                    f"after /v1/readyz answered: the last answer was {login_status}"
+                )
+            LOG.info("The PMM admin login doesn't work yet: %s", login_status)
+            time.sleep(5)
+
         # Configure PostgreSQL for PMM monitoring via SSM
         LOG.info("Configuring PostgreSQL for PMM monitoring...")
         configure_postgres_via_ssm(
@@ -456,9 +502,6 @@ def test_module(
         # Check PMM version to understand API structure
         LOG.info("Checking PMM version...")
         get_pmm_version(pmm_url)
-
-        # Prepare PMM API authentication
-        auth_header = get_pmm_auth_header("admin", admin_password)
 
         # Add PostgreSQL to PMM monitoring
         if not check_postgres_in_pmm(
