@@ -1,5 +1,6 @@
 infrahouse-core ~= 0.17
-pytest-infrahouse ~= 0.21
+# 0.25 is the first whose postgres fixture asks RDS for a version it still offers (18.4, not 16.6)
+pytest-infrahouse ~= 0.25
 requests ~= 2.32
 
 # Documentation dependencies

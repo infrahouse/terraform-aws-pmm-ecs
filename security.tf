@@ -70,10 +70,25 @@ resource "aws_security_group_rule" "pmm_to_rds_mysql" {
   description              = "Allow PMM server to connect to MySQL"
 }
 
-# Generate random admin password
+# Generate random admin password.
+# The Grafana in percona/pmm-server:3 (12.4.14 and later) refuses a password without an uppercase letter, a lowercase
+# letter, a digit and a symbol, and set-pmm-password then fails. The symbols are "." and "_" only: the password goes
+# unquoted through `source /etc/pmm-server.env` (no "~"), as the argument of change-admin-password (no leading "-"),
+# and unencoded into the reconciler's https://admin:<password>@<host> (no "@", ":", "/", "%", "#" or "?").
+# ignore_changes keeps the password of a deployment made before these rules: a new password would change the secret,
+# while PMM keeps the old one, because set-pmm-password runs only once on an instance.
 resource "random_password" "admin" {
-  length  = 32
-  special = false
+  length           = 32
+  special          = true
+  override_special = "._"
+  min_upper        = 1
+  min_lower        = 1
+  min_numeric      = 1
+  min_special      = 1
+
+  lifecycle {
+    ignore_changes = [special, override_special, min_upper, min_lower, min_numeric, min_special]
+  }
 }
 
 # Admin password secret using InfraHouse secret module

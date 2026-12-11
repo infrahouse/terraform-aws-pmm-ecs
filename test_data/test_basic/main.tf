@@ -13,10 +13,9 @@ module "pmm" {
 
   service_name = "pmm-ecs-test"
 
-  # Grant PMM access to test database instances
+  # Grant PMM access to the test database
   rds_security_group_ids = [
     var.postgres_security_group_id,
-    var.mysql_security_group_id,
   ]
   allowed_cidr = [
     "0.0.0.0/0"
@@ -36,17 +35,6 @@ module "pmm" {
   # custom queries
   postgresql_custom_queries_medium_resolution = file("${path.module}/queries/pg-med-res.yml")
   postgresql_custom_queries_low_resolution    = file("${path.module}/queries/pg-low-res.yml")
-
-  # ASG reconciler (only when ASG name is provided)
-  monitored_asgs = var.mysql_asg_name != "" ? [
-    {
-      asg_name          = var.mysql_asg_name
-      service_type      = "mysql"
-      port              = 3306
-      username          = "monitor"
-      security_group_id = var.mysql_security_group_id
-    }
-  ] : []
 }
 
 # Data source to read the actual admin password from Secrets Manager
