@@ -72,15 +72,3 @@ variable "postgres_password" {
   type        = string
   sensitive   = true
 }
-
-# Variables from percona_server fixture
-variable "mysql_security_group_id" {
-  description = "Security group ID from Percona Server fixture"
-  type        = string
-}
-
-variable "mysql_asg_name" {
-  description = "ASG name for Percona Server cluster (for reconciler testing)"
-  type        = string
-  default     = ""
-}

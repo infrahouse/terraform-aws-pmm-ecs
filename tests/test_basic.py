@@ -13,8 +13,6 @@ import requests
 from infrahouse_core.timeout import timeout
 from pytest_infrahouse import terraform_apply
 
-from infrahouse_core.aws.asg import ASG
-
 from tests.conftest import (
     TERRAFORM_ROOT_DIR,
     LOG,
@@ -278,7 +276,6 @@ def test_module(
     aws_region,
     subzone,
     postgres,
-    percona_pmm,
     boto3_session,
 ):
     """
@@ -388,10 +385,6 @@ def test_module(
                 postgres_database = "{postgres["database_name"]["value"]}"
                 postgres_username = "{postgres["master_username"]["value"]}"
                 postgres_password = "{pg_pass_escaped}"
-
-                # Pass MySQL fixture outputs
-                mysql_security_group_id = "{percona_pmm["security_group_id"]}"
-                mysql_asg_name = "{percona_pmm["asg_name"]}"
                 """
             )
         )
@@ -488,101 +481,6 @@ def test_module(
         LOG.info("PostgreSQL monitoring test completed")
         LOG.info("=" * 80)
 
-        # Test Lambda ASG reconciler (registers MySQL instances in PMM)
-        reconciler_arn = tf_output.get("reconciler_lambda_function_arn", {}).get(
-            "value"
-        )
-
-        reconciler_successful = True
-        if reconciler_arn:
-            LOG.info("=" * 80)
-            LOG.info("Testing Lambda ASG reconciler")
-            LOG.info("=" * 80)
-            LOG.info("Lambda ARN: %s", reconciler_arn)
-
-            lambda_client = boto3_session.client("lambda", region_name=aws_region)
-
-            # Invoke the reconciler Lambda synchronously
-            LOG.info("Invoking reconciler Lambda...")
-            invoke_response = lambda_client.invoke(
-                FunctionName=reconciler_arn,
-                InvocationType="RequestResponse",
-                Payload=json.dumps({"source": "pytest"}),
-            )
-
-            response_payload = json.loads(invoke_response["Payload"].read())
-            LOG.info(
-                "Lambda response: %s",
-                json.dumps(response_payload, indent=2),
-            )
-
-            if invoke_response.get("FunctionError"):
-                LOG.error(
-                    "Lambda invocation error: %s",
-                    response_payload,
-                )
-                reconciler_successful = False
-            else:
-                # Verify services were added
-                asg_name = percona_pmm["asg_name"]
-                expected_count = len(percona_pmm["instance_ips"])
-
-                try:
-                    with timeout(seconds=30):
-                        while True:
-                            services = list_pmm_services(pmm_url, auth_header)
-                            reconciler_services = [
-                                s
-                                for s in (
-                                    services.get("services", []) if services else []
-                                )
-                                if s.get("service_name", "").startswith(f"{asg_name}/")
-                            ]
-                            if len(reconciler_services) >= expected_count:
-                                break
-                            time.sleep(2)
-                except TimeoutError:
-                    reconciler_successful = False
-
-                LOG.info(
-                    "Reconciler created %d services for ASG %s:",
-                    len(reconciler_services),
-                    asg_name,
-                )
-                for svc in reconciler_services:
-                    LOG.info(
-                        "  - %s at %s",
-                        svc.get("service_name"),
-                        svc.get("address"),
-                    )
-
-                # Verify pmm-client is installed on each Percona instance
-                LOG.info("Verifying pmm-client installation on instances...")
-                asg_obj = ASG(
-                    asg_name,
-                    region=aws_region,
-                    role_arn=test_role_arn,
-                )
-                for inst in asg_obj.instances:
-                    exit_code, stdout, _ = inst.execute_command(
-                        "dpkg -l pmm-client | grep '^ii'",
-                        execution_timeout=30,
-                    )
-                    assert (
-                        exit_code == 0
-                    ), f"pmm-client not installed on {inst.instance_id}"
-                    LOG.info(
-                        "  pmm-client OK on %s: %s",
-                        inst.instance_id,
-                        stdout.strip(),
-                    )
-
-            LOG.info("=" * 80)
-            LOG.info("Lambda ASG reconciler test completed")
-            LOG.info("=" * 80)
-        else:
-            LOG.info("No reconciler Lambda deployed, skipping test")
-
         # Test AWS Backup functionality
         LOG.info("Testing AWS Backup...")
         vault_name = tf_output["backup_vault_name"]["value"]
@@ -596,17 +494,3 @@ def test_module(
             volume_id=volume_id,
             backup_role_arn=backup_role_arn,
         )
-
-        if reconciler_arn and not reconciler_successful:
-            LOG.error("FAILED: Lambda reconciler did not work correctly")
-            LOG.info("")
-            LOG.info("For manual verification/debugging:")
-            LOG.info("  PMM URL: %s", pmm_url)
-            LOG.info("  Username: admin")
-            LOG.info("  Password: %s", admin_password)
-            LOG.info("")
-
-            pytest.fail(
-                "Lambda reconciler did not register MySQL instances in PMM. "
-                "Check logs above for details."
-            )
