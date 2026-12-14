@@ -3,9 +3,14 @@ set -e
 
 echo "Installing Docker and dependencies..."
 
+# Every apt-get waits up to 10 minutes for the dpkg lock. Ubuntu's own apt jobs (apt-daily, unattended-upgrades,
+# esm-cache) can hold it right after the first boot, and apt-get would fail at once: "Could not get lock
+# /var/lib/dpkg/lock-frontend". cloud-init then runs the next scripts anyway, docker.service doesn't exist, and PMM
+# never starts.
+
 # Install dependencies
-apt-get update
-apt-get install -y ca-certificates curl file
+apt-get -o DPkg::Lock::Timeout=600 update
+apt-get -o DPkg::Lock::Timeout=600 install -y ca-certificates curl file
 
 # Create keyrings directory
 install -m 0755 -d /etc/apt/keyrings
@@ -24,11 +29,11 @@ curl -fsSL https://release-${ubuntu_codename}.infrahouse.com/DEB-GPG-KEY-release
 echo "deb [signed-by=/etc/apt/keyrings/infrahouse.gpg] https://release-${ubuntu_codename}.infrahouse.com/ ${ubuntu_codename} main" > /etc/apt/sources.list.d/infrahouse.list
 
 # Update package lists
-apt-get update
+apt-get -o DPkg::Lock::Timeout=600 update
 
 # Install Docker and other packages
 echo "Installing Docker packages..."
-apt-get install -y \
+apt-get -o DPkg::Lock::Timeout=600 install -y \
   docker-ce \
   docker-ce-cli \
   containerd.io \

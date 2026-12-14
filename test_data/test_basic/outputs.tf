@@ -71,13 +71,3 @@ output "backup_role_arn" {
   description = "ARN of the IAM role used by AWS Backup"
   value       = module.pmm.backup_role_arn
 }
-
-output "reconciler_lambda_function_arn" {
-  description = "ARN of the PMM ASG reconciler Lambda function"
-  value       = module.pmm.reconciler_lambda_function_arn
-}
-
-output "reconciler_lambda_role_arn" {
-  description = "ARN of the IAM role used by the PMM ASG reconciler Lambda"
-  value       = module.pmm.reconciler_lambda_role_arn
-}
